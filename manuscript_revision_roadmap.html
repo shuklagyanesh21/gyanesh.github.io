@@ -1,0 +1,215 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .wrap { padding: 1rem 0; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 8px; }
+  .progress-area { display: flex; align-items: center; gap: 12px; }
+  .prog-bar { width: 180px; height: 6px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #1D9E75; border-radius: 3px; transition: width 0.3s; }
+  .prog-label { font-size: 13px; color: var(--color-text-secondary); min-width: 60px; }
+  .deadline { font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 4px 10px; }
+  .section { margin-bottom: 1.25rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .sec-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; background: var(--color-background-secondary); user-select: none; }
+  .sec-header:hover { background: var(--color-background-tertiary); }
+  .sec-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .badge-major { background: #FAECE7; color: #993C1D; }
+  .badge-minor { background: #E6F1FB; color: #185FA5; }
+  .badge-fig { background: #EEEDFE; color: #3C3489; }
+  .badge-admin { background: #EAF3DE; color: #3B6D11; }
+  .sec-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .sec-count { font-size: 12px; color: var(--color-text-secondary); margin-left: auto; margin-right: 6px; }
+  .chevron { font-size: 10px; color: var(--color-text-secondary); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(90deg); }
+  .items { padding: 0 14px 10px; display: none; }
+  .items.open { display: block; }
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .item:last-child { border-bottom: none; }
+  .item input[type=checkbox] { margin-top: 2px; accent-color: #1D9E75; flex-shrink: 0; cursor: pointer; }
+  .item-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; flex: 1; }
+  .item-text.done { color: var(--color-text-secondary); text-decoration: line-through; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; vertical-align: middle; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); }
+</style>
+
+<div class="wrap">
+  <h2 style="sr-only">Manuscript revision roadmap</h2>
+  <div class="top-bar">
+    <div>
+      <p style="font-size: 16px; font-weight: 500; color: var(--color-text-primary);">Revision roadmap — JPGR-D-25-01107R1</p>
+      <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">Reviewer #5 · Major revision</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="progress-area">
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <span class="prog-label" id="prog-label">0 / 0 done</span>
+      </div>
+      <span class="deadline">Due: 13 Jun 2026</span>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div style="margin-top:1rem;padding:10px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <p style="font-size:13px;color:var(--color-text-secondary);">Always submit: clean revised manuscript + point-by-point response letter + mark all changes in highlight/color</p>
+    <button onclick="sendPrompt('Help me draft a point-by-point response letter to Reviewer 5 for the laccase manuscript revision')" style="font-size:12px;padding:5px 12px;">Draft response letter ↗</button>
+  </div>
+</div>
+
+<script>
+const sections = [
+  {
+    title: "Data & transparency",
+    badge: "badge-major", label: "Major",
+    items: [
+      { text: "Transcriptomics data: either cite the original RNA-seq publication, deposit raw data in a public repository (e.g. NCBI SRA/GEO), or remove the in-house dataset from the manuscript entirely." },
+      { text: "Verify all data-sharing requirements are met before resubmission." },
+    ]
+  },
+  {
+    title: "Discussion — depth & interpretation",
+    badge: "badge-major", label: "Major",
+    items: [
+      { text: "Rewrite lines 503–509: replace description of results with mechanistic/interpretive discussion." },
+      { text: "Bridge Figure 4 (LAC16 under P/Fe deficiency) and Figure 6 (VIGS under normal conditions): add explicit discussion of expected LAC16 roles under nutrient deficiency, drawing on evidence from other species." },
+      { text: "Lines 543–544: expand beyond lignin deposition — discuss other possible causes of increased biomass and known non-lignin roles of laccases in plants." },
+      { text: "Lines 438–443: clarify relevance of LAC16 phylogenetic proximity to LAC2 vs. its P/Fe-responsive expression; rephrase for clarity." },
+    ]
+  },
+  {
+    title: "VIGS experiments",
+    badge: "badge-major", label: "Major",
+    items: [
+      { text: "Figure 6 panels C, G, H, I: state clearly whether quantitative data are from a single experiment or combined replicates." },
+      { text: "Add statistical analysis to Figure 6 panels where missing; define what bars and error bars represent." },
+      { text: "Figure 6C: if each plant was measured individually, clarify the meaning of error bars and indicate the tissue analyzed." },
+      { text: "Specify the number of biological replicates throughout Figure 6." },
+    ]
+  },
+  {
+    title: "Promoter & motif analysis",
+    badge: "badge-major", label: "Major",
+    items: [
+      { text: "Specify the genomic location of each identified promoter motif in the text or a supplementary table." },
+      { text: "Add promoter sequences to supplementary materials to improve transparency." },
+    ]
+  },
+  {
+    title: "qPCR methodology",
+    badge: "badge-minor", label: "Minor",
+    items: [
+      { text: "Lines 190–191: describe how primer efficiency was determined (standard curve or LinRegPCR). If default efficiency (E=2) was assumed, state this explicitly and note it as a methodological limitation." },
+    ]
+  },
+  {
+    title: "Lignin & histochemical analyses",
+    badge: "badge-minor", label: "Minor",
+    items: [
+      { text: "Lines 218–235: state the number of independent individuals used in histochemical assays and chemical lignin quantification." },
+      { text: "Line 418: specify the tissue in which lignin was measured." },
+      { text: "Lines 531–533: add a supporting citation for the claim linking increased biomass/height to excess lignin deposition." },
+      { text: "Lines 515–516: add a citation for the statement that the reaction is catalyzed by peroxidase and laccase." },
+    ]
+  },
+  {
+    title: "Text clarifications & citations",
+    badge: "badge-minor", label: "Minor",
+    items: [
+      { text: "Lines 64–65: add citation(s) supporting the reported roles of laccases." },
+      { text: "Lines 124–142: add references for all online tools used (Expasy, CELLO, MEME, PlantPAN 3.0, etc.)." },
+      { text: "Lines 260–276: add a sentence noting that these results correspond to Figure 1." },
+      { text: "Line 437: mention and describe Figure 6A panel in the main text (currently not referenced)." },
+    ]
+  },
+  {
+    title: "Figures — completeness & clarity",
+    badge: "badge-fig", label: "Figures",
+    items: [
+      { text: "Figure 1B: explain the meaning of the different colors in the figure legend." },
+      { text: "Figure 4A & B: add source references for the data in the legend." },
+      { text: "Figure 4D: specify plant age at time of experiment." },
+      { text: "Figure 4F: indicate the tissue in which measurements were made." },
+      { text: "Figure 4 (all image panels): add scale bars." },
+      { text: "Figure 5A: add scale bars to all microscopy images (currently only panel B has one)." },
+      { text: "Figure 5C: specify the tissue analyzed." },
+    ]
+  },
+  {
+    title: "Submission checklist",
+    badge: "badge-admin", label: "Admin",
+    items: [
+      { text: "Submit editable source file only (Word/.tex) — PDF not accepted at revision stage." },
+      { text: "Highlight or change text color for all changes made in the revised manuscript." },
+      { text: "Prepare a detailed point-by-point response to all reviewer comments." },
+      { text: "Verify author data in Editorial Manager are complete and correct before uploading." },
+      { text: "Check for any reviewer attachments on the JPGR Editorial Manager website." },
+    ]
+  }
+];
+
+let allItems = [];
+let checked = {};
+
+function countDone() {
+  return allItems.filter(id => checked[id]).length;
+}
+
+function updateProgress() {
+  const total = allItems.length;
+  const done = countDone();
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = done + ' / ' + total + ' done';
+}
+
+function render() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  sections.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    const done = sec.items.filter((_, ii) => checked[si + '_' + ii]).length;
+    div.innerHTML = `
+      <div class="sec-header" onclick="toggle(${si})">
+        <span class="sec-badge ${sec.badge}">${sec.label}</span>
+        <span class="sec-title">${sec.title}</span>
+        <span class="sec-count">${done}/${sec.items.length}</span>
+        <span class="chevron" id="chev-${si}">▶</span>
+      </div>
+      <div class="items" id="items-${si}">
+        ${sec.items.map((item, ii) => {
+          const id = si + '_' + ii;
+          const isDone = checked[id];
+          return `<div class="item">
+            <input type="checkbox" id="cb-${id}" ${isDone ? 'checked' : ''} onchange="toggle_item('${id}')">
+            <label for="cb-${id}" class="item-text ${isDone ? 'done' : ''}">${item.text}</label>
+          </div>`;
+        }).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggle(si) {
+  const items = document.getElementById('items-' + si);
+  const chev = document.getElementById('chev-' + si);
+  const open = items.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function toggle_item(id) {
+  checked[id] = !checked[id];
+  render();
+  const [si] = id.split('_');
+  const items = document.getElementById('items-' + si);
+  const chev = document.getElementById('chev-' + si);
+  if (items) { items.classList.add('open'); chev.classList.add('open'); }
+}
+
+sections.forEach((sec, si) => {
+  sec.items.forEach((_, ii) => allItems.push(si + '_' + ii));
+});
+
+render();
+toggle(0);
+</script>
